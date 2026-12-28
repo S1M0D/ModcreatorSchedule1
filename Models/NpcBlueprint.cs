@@ -12,7 +12,7 @@ namespace Schedule1ModdingTool.Models
     /// <summary>
     /// Represents a customizable NPC blueprint with identity, behavior, and appearance settings.
     /// </summary>
-    public class NpcBlueprint : ObservableObject
+    public partial class NpcBlueprint : ObservableObject
     {
         private string _className = "GeneratedNpc";
         private string _namespace = "Schedule1Mods.NPCs";
@@ -275,6 +275,10 @@ namespace Schedule1ModdingTool.Models
             ClassName = source.ClassName;
             Namespace = source.Namespace;
             NpcId = source.NpcId;
+            PortraitBase64 = source.PortraitBase64;
+            OpenHour = source.OpenHour;
+            CloseHour = source.CloseHour;
+            ShopXP = source.ShopXP;
             FirstName = source.FirstName;
             LastName = source.LastName;
             ModName = source.ModName;

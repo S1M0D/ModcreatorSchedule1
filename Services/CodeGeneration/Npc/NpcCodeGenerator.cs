@@ -6,7 +6,7 @@ using Schedule1ModdingTool.Services.CodeGeneration.Common;
 
 namespace Schedule1ModdingTool.Services.CodeGeneration.Npc
 {
-    public class NpcCodeGenerator : ICodeGenerator<NpcBlueprint>
+    public partial class NpcCodeGenerator : ICodeGenerator<NpcBlueprint>
     {
         private readonly NpcHeaderGenerator _headerGenerator = new();
         private readonly NpcAppearanceGenerator _appearanceGenerator = new();
@@ -48,6 +48,7 @@ namespace Schedule1ModdingTool.Services.CodeGeneration.Npc
             if (string.IsNullOrWhiteSpace(blueprint.NpcId))
                 result.Errors.Add("NPC ID is required.");
 
+            foreach (var error in StudioErrors(blueprint)) result.Errors.Add(error);
             foreach (var container in blueprint.DialogueContainers)
             {
                 if (string.IsNullOrWhiteSpace(container.Name))
@@ -403,7 +404,10 @@ namespace Schedule1ModdingTool.Services.CodeGeneration.Npc
 
         private void GenerateDialogueConfigurationMethod(ICodeBuilder builder, NpcBlueprint npc)
         {
+            var gates = EmitStudioRules(builder, npc);
             builder.OpenBlock("private void ConfigureGeneratedDialogue()");
+            if (npc.PortraitBase64.Length > 0)
+                builder.AppendLine($"if (!_generatedDialogueConfigured) Icon = S1API.Utils.ImageUtils.LoadImageRaw(System.Convert.FromBase64String(\"{System.Convert.ToBase64String(System.Convert.FromBase64String(npc.PortraitBase64))}\"));");
             if (npc.DialogueDatabaseEntries.Count == 0 && npc.DialogueContainers.Count == 0 && npc.DialogueCallbacks.Count == 0)
             {
                 builder.AppendLine("return;");
@@ -436,7 +440,8 @@ namespace Schedule1ModdingTool.Services.CodeGeneration.Npc
                 foreach (var container in npc.DialogueContainers)
                 {
                     builder.OpenBlock($"Dialogue.BuildAndRegisterContainer(\"{CodeFormatter.EscapeString(container.Name)}\", c =>");
-                    builder.AppendLine($"c.SetAllowExit({container.AllowExit.ToString().ToLowerInvariant()});");
+                    var guarded = container.Nodes.SelectMany(n => n.Choices).Where(gates.ContainsKey).ToList();
+                    builder.AppendLine($"c.SetAllowExit({(container.AllowExit || guarded.Count > 0).ToString().ToLowerInvariant()});");
                     foreach (var node in container.Nodes)
                     {
                         if (node.Choices.Count == 0)
@@ -448,7 +453,9 @@ namespace Schedule1ModdingTool.Services.CodeGeneration.Npc
                         builder.OpenBlock($"c.AddNode(\"{CodeFormatter.EscapeString(node.NodeLabel)}\", \"{CodeFormatter.EscapeString(node.NodeText)}\", choices =>");
                         foreach (var choice in node.Choices)
                         {
-                            if (string.IsNullOrWhiteSpace(choice.TargetNodeLabel))
+                            if (gates.TryGetValue(choice, out var gate))
+                                builder.AppendLine($"choices.Add(\"{CodeFormatter.EscapeString(choice.ChoiceLabel)}\", \"{CodeFormatter.EscapeString(ChoiceCaption(choice))}\", \"{gate}\");");
+                            else if (string.IsNullOrWhiteSpace(choice.TargetNodeLabel))
                                 builder.AppendLine($"choices.Add(\"{CodeFormatter.EscapeString(choice.ChoiceLabel)}\", \"{CodeFormatter.EscapeString(choice.ChoiceText)}\");");
                             else
                                 builder.AppendLine($"choices.Add(\"{CodeFormatter.EscapeString(choice.ChoiceLabel)}\", \"{CodeFormatter.EscapeString(choice.ChoiceText)}\", \"{CodeFormatter.EscapeString(choice.TargetNodeLabel)}\");");
@@ -456,8 +463,12 @@ namespace Schedule1ModdingTool.Services.CodeGeneration.Npc
                         builder.CloseBlock();
                         builder.AppendLine(");");
                     }
+                    foreach (var option in guarded)
+                        builder.AppendLine($"c.AddNode(\"{gates[option]}\", \"...\");");
                     builder.CloseBlock();
                     builder.AppendLine(");");
+                    foreach (var option in guarded)
+                        builder.AppendLine($"Dialogue.OnNodeDisplayed(\"{gates[option]}\", {gates[option]});");
                     builder.AppendLine();
                 }
 

@@ -1122,6 +1122,7 @@
                                 <StackPanel Margin="12">
                                     <DockPanel Margin="0,0,0,12">
                                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                            <Button Style="{StaticResource AccentButtonStyle}" Content="Dialogue Studio &amp; Shop" Click="OpenStudio" Margin="0,0,12,0" Padding="10,4"/>
                                             <TextBlock Text="Dialogue Containers" Style="{StaticResource PanelHeaderStyle}"/>
                                             <views:InfoIcon TooltipText="Build full conversation trees here. Container Name is the internal ID; Node Labels are the jump targets used by choices, callbacks, and event reactions."/>
                                         </StackPanel>

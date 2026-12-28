@@ -1,0 +1,114 @@
+<Window x:Class="Schedule1ModdingTool.Views.DialogueStudio"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Dialogue Studio &amp; Shop" Width="1140" Height="790" MinWidth="940" MinHeight="620"
+ Background="{DynamicResource DarkBackgroundBrush}" Foreground="{DynamicResource LightTextBrush}" WindowStartupLocation="CenterOwner">
+ <Window.Resources>
+  <Style TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{DynamicResource LightTextBrush}"/>
+   <Setter Property="Margin" Value="4,5,4,3"/>
+   <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+ </Window.Resources>
+ <Grid Margin="16" UseLayoutRounding="True">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition/><ColumnDefinition Width="294"/></Grid.ColumnDefinitions>
+  <Border Style="{DynamicResource PanelStyle}" Padding="10">
+  <DockPanel>
+   <StackPanel DockPanel.Dock="Top">
+    <TextBlock Text="Conversations" Style="{DynamicResource PanelHeaderStyle}"/>
+    <ComboBox Style="{DynamicResource ComboBoxStyle}" Name="Groups" DisplayMemberPath="Name"  SelectionChanged="ChangeGroup" Margin="3"/>
+    <Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="+ Conversation" Click="AddGroup"/>
+    <TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding SelectedItem.Name,ElementName=Groups,UpdateSourceTrigger=PropertyChanged}"/>
+    <TextBlock Text="On interaction"/>
+    <ComboBox Style="{DynamicResource ComboBoxStyle}" Name="Mode" Margin="3" SelectedItem="{Binding SelectedItem.InteractMode,ElementName=Groups}"/>
+    <TextBlock Text="Branches" Style="{DynamicResource PanelHeaderStyle}" Margin="4,22,4,6"/>
+    <Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="+ Node" Click="AddNode"/>
+   </StackPanel>
+   <ListBox Name="Nodes"  Background="{DynamicResource DarkBackgroundDeeperBrush}" ItemContainerStyle="{DynamicResource QuestItemStyle}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+    <ListBox.ItemTemplate><DataTemplate>
+     <StackPanel Margin="4,6" Width="138">
+      <TextBlock Text="{Binding NodeLabel}" FontWeight="Bold" Foreground="{DynamicResource LightTextBrush}"/>
+      <ItemsControl ItemsSource="{Binding Choices}"><ItemsControl.ItemTemplate><DataTemplate>
+       <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource LightTextBrush}"><Run Text="↳ "/><Run Text="{Binding ChoiceText}"/><Run Text=" → "/><Run Text="{Binding TargetNodeLabel}"/></TextBlock>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     </StackPanel>
+    </DataTemplate></ListBox.ItemTemplate>
+   </ListBox>
+  </DockPanel>
+  </Border>
+  <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="12,0">
+   <StackPanel>
+    <Border Style="{DynamicResource PanelStyle}" Padding="10"><StackPanel>
+    <TextBlock Text="Vendor Settings" Style="{DynamicResource PanelHeaderStyle}"/>
+    <UniformGrid Columns="3">
+     <StackPanel><TextBlock Text="Open hour"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding OpenHour}"/></StackPanel>
+     <StackPanel><TextBlock Text="Close hour"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding CloseHour}"/></StackPanel>
+     <StackPanel><TextBlock Text="Reputation · total XP"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding ShopXP}"/></StackPanel>
+    </UniformGrid>
+    <TextBlock Text="Hours 0–23. Equal hours mean always open. Each sale delivers one item to the nearest empty dead drop. Stock resets on NPC reload."/>
+    </StackPanel></Border>
+    <StackPanel DataContext="{Binding SelectedItem,ElementName=Nodes}">
+     <Border Style="{DynamicResource PanelStyle}" Padding="10" Margin="2,10,2,4"><StackPanel>
+     <TextBlock Text="Dialogue Node" Style="{DynamicResource PanelHeaderStyle}" Margin="4,18,4,4"/>
+     <TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding NodeLabel,UpdateSourceTrigger=PropertyChanged}"/>
+     <TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding NodeText,UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="64"/>
+     <WrapPanel><Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="+ Response" Click="AddChoice"/><Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="+ Sale" Click="AddSale"/><Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="Remove node" Click="RemoveNode"/></WrapPanel>
+     </StackPanel></Border>
+     <ItemsControl ItemsSource="{Binding Choices}">
+      <ItemsControl.ItemTemplate><DataTemplate>
+       <Border Style="{DynamicResource PanelStyle}" Padding="9" Margin="3,6">
+        <StackPanel>
+         <DockPanel><Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="Remove" DockPanel.Dock="Right" Click="RemoveChoice"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding ChoiceLabel}"/></DockPanel>
+         <TextBlock Text="Response"/>
+         <TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding ChoiceText,UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"/>
+         <TextBlock Text="Next node"/>
+         <DockPanel>
+          <Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="End dialogue" DockPanel.Dock="Right" Click="EndBranch"/>
+          <ComboBox Style="{DynamicResource ComboBoxStyle}" Margin="3" ItemsSource="{Binding ItemsSource,ElementName=Nodes}" DisplayMemberPath="NodeLabel"
+                    SelectedValuePath="NodeLabel" SelectedValue="{Binding TargetNodeLabel,Mode=TwoWay}"/>
+         </DockPanel>
+         <UniformGrid Columns="2">
+          <StackPanel><TextBlock Text="Relationship %"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding MinRelationship}"/></StackPanel>
+          <StackPanel><TextBlock Text="Minimum total XP"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding MinXP}"/></StackPanel>
+         </UniformGrid>
+         <TextBlock Text="Sale item ID (optional)"/>
+         <TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding SaleItem,UpdateSourceTrigger=PropertyChanged}"/>
+         <UniformGrid Columns="3">
+          <UniformGrid.Style><Style TargetType="UniformGrid"><Style.Triggers>
+           <DataTrigger Binding="{Binding SaleItem}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+          </Style.Triggers></Style></UniformGrid.Style>
+          <StackPanel><TextBlock Text="Price $"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding Price}"/></StackPanel>
+          <StackPanel><TextBlock Text="Stock"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding Stock}"/></StackPanel>
+          <StackPanel><TextBlock Text="Refill every N days"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Text="{Binding RestockDays}"/></StackPanel>
+         </UniformGrid>
+        </StackPanel>
+       </Border>
+      </DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+    </StackPanel>
+   </StackPanel>
+  </ScrollViewer>
+  <Border Grid.Column="2" Style="{DynamicResource PanelStyle}" Padding="12">
+   <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <TextBlock Text="Dialogue Preview" Style="{DynamicResource PanelHeaderStyle}"/>
+     <Image Name="Face" MaxHeight="112"/>
+     <TextBlock Text="{Binding DisplayName}" HorizontalAlignment="Center" FontSize="18"/>
+     <WrapPanel HorizontalAlignment="Center"><Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="Set portrait" Click="Portrait"/><Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="Clear" Click="ClearPortrait"/></WrapPanel>
+     <UniformGrid Columns="2">
+      <StackPanel><TextBlock Text="Relationship %"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Name="Bond" Text="50"/></StackPanel>
+      <StackPanel><TextBlock Text="Total XP"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Name="XP" Text="0"/></StackPanel>
+      <StackPanel><TextBlock Text="Day"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Name="Day" Text="1"/></StackPanel>
+      <StackPanel><TextBlock Text="Hour"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Name="Hour" Text="12"/></StackPanel>
+     </UniformGrid>
+     <TextBlock Text="Cash $"/><TextBox Style="{DynamicResource TextBoxStyle}" Margin="4,2,4,5" Name="Cash" Text="100"/>
+     <Button Style="{DynamicResource AccentButtonStyle}" Margin="3" Name="PreviewStart" Content="Start at ENTRY" Click="Start"/>
+     <Button Style="{DynamicResource IconButtonStyle}" Margin="3" Content="Reset stock" Click="Reset"/>
+     <TextBlock Name="Line" FontSize="16" Margin="4,16"/>
+     <StackPanel Name="Replies"/>
+     <TextBlock Name="Status" Foreground="{DynamicResource AccentOrangeLightBrush}"/>
+    </StackPanel>
+   </ScrollViewer>
+  </Border>
+ </Grid>
+</Window>

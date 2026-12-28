@@ -124,7 +124,7 @@ namespace Schedule1ModdingTool.Models
         }
     }
 
-    public class NpcDialogueChoiceBlueprint : ObservableObject
+    public partial class NpcDialogueChoiceBlueprint : ObservableObject
     {
         private string _choiceLabel = string.Empty;
         private string _choiceText = string.Empty;
@@ -166,6 +166,12 @@ namespace Schedule1ModdingTool.Models
             {
                 ChoiceLabel = ChoiceLabel,
                 ChoiceText = ChoiceText,
+                MinRelationship = MinRelationship,
+                MinXP = MinXP,
+                SaleItem = SaleItem,
+                Price = Price,
+                Stock = Stock,
+                RestockDays = RestockDays,
                 TargetNodeLabel = TargetNodeLabel
             };
         }

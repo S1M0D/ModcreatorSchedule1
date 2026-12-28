@@ -27,6 +27,16 @@ The tool currently focuses on these authoring workflows:
 - Live helper workflows
   - connector-assisted game launch, runtime catalog access, and in-editor help via `?` explanations on complex fields
 
+## NPC dialogue and vendors
+
+Open an NPC's **Runtime & Dialogue** tab and choose **Dialogue studio & shop** beside Dialogue Containers. Add a conversation and set one conversation to `UseOnInteract`. Start at `ENTRY`. Create destination nodes first, then add responses and select their success nodes. An empty destination ends the conversation. Update links manually after renaming nodes.
+
+- Set a portrait to embed a PNG in the project and assign the NPC's S1API icon.
+- Responses can require a relationship percentage and total player XP. Players can see and select locked responses. A failed check ends the conversation with a message. Put success callbacks on the destination node. Conversations with guarded responses allow exit.
+- To make this NPC a vendor, add a sale and replace `item_id` with a registered item ID. Each selection buys one unit for cash. Opening hours apply to all sales, including overnight ranges. The closing hour is exclusive. Equal hours allow all-day trading.
+- Reputation uses S1API total XP. Each sale tracks its own stock and refills after the configured number of game days from its first eligible attempt. Reloading the NPC resets stock. Purchases go to the nearest available empty dead drop, with the pickup location shown in world text.
+- The simulator uses mock cash, XP, relationship, day and hour. Starting again retains stock and cash. It assumes items and pickup space are available and does not execute game callbacks.
+
 ## How It Works
 
 The editor is not a replacement runtime for S1API. It is an authoring layer on top of it.

@@ -371,3 +371,4 @@ CLAUDE.md
 .claude/
 # Bundled local GLB viewer
 ModelPreview/dist/
+/S1API/

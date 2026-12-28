@@ -916,6 +916,9 @@ namespace Schedule1ModdingTool.Services
 
         private void GenerateNpcFile(string modPath, NpcBlueprint npc, ModProjectGenerationResult result)
         {
+            var errors = CodeGeneration.Npc.NpcCodeGenerator.StudioErrors(npc).ToList();
+            if (errors.Count > 0)
+                throw new InvalidDataException($"{npc.DisplayName} — {string.Join(" ", errors)}");
             var npcCode = _codeGenService.GenerateNpcCode(npc);
             var className = MakeSafeIdentifier(npc.ClassName, "GeneratedNpc");
             var npcPath = Path.Combine(modPath, "NPCs", $"{className}.cs");

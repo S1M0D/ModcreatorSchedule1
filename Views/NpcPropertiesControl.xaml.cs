@@ -28,6 +28,12 @@ namespace Schedule1ModdingTool.Views
         }
 
         private MainViewModel? ViewModel => DataContext as MainViewModel;
+        private void OpenStudio(object sender, System.Windows.RoutedEventArgs e)
+        {
+            if (CurrentNpc != null)
+                new DialogueStudio(CurrentNpc) { Owner = System.Windows.Window.GetWindow(this) }.ShowDialog();
+        }
+
         private NpcBlueprint? CurrentNpc => ViewModel?.SelectedNpc;
         private TabItem? _previousSelectedTab;
 
